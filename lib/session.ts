@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { EncryptJWT, jwtDecrypt, type JWTPayload } from "jose";
 import { cookies } from "next/headers";
+import { storage, type Identity } from "./store";
+import { vaultConfigured } from "./vault";
 
 export const SESSION_COOKIE = "health_oura_session";
 export const FLOW_COOKIE = "health_oura_flow";
@@ -43,6 +45,8 @@ export function configured() {
     appUrl();
     key();
     return Boolean(
+      process.env.DATABASE_URL &&
+      vaultConfigured() &&
       process.env.OURA_CLIENT_ID &&
       process.env.OURA_CLIENT_SECRET &&
       (process.env.OURA_OWNER_ID || process.env.OURA_OWNER_EMAIL),
@@ -89,24 +93,16 @@ export function cookieOptions(maxAge: number) {
   };
 }
 export async function readSession() {
-  const session = await unseal<Tokens>(
+  const identity = await unseal<Identity>(
     (await cookies()).get(SESSION_COOKIE)?.value,
     "session",
   );
-  return session &&
-    (!process.env.OURA_OWNER_ID ||
-      session.owner_id === process.env.OURA_OWNER_ID) &&
-    (!process.env.OURA_OWNER_EMAIL ||
-      session.owner_email?.toLowerCase() ===
-        process.env.OURA_OWNER_EMAIL.toLowerCase()) &&
-    configured()
-    ? session
-    : null;
-}
-export async function writeSession(tokens: Tokens) {
-  (await cookies()).set(
-    SESSION_COOKIE,
-    await seal(tokens, "session", 60 * 60 * 24 * 30),
-    cookieOptions(60 * 60 * 24 * 30),
-  );
+  if (
+    !identity ||
+    typeof identity.session_id !== "string" ||
+    typeof identity.owner_id !== "string" ||
+    !configured()
+  )
+    return null;
+  return storage.session(identity);
 }

@@ -1489,3 +1489,9 @@ footer i {
     transition: none !important;
   }
 }
+.sync-status {
+  margin-top: 24px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #667167;
+}

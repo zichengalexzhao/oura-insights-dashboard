@@ -45,6 +45,9 @@ type Dashboard = {
   configured: boolean;
   days: Day[];
   warnings: string[];
+  lastSyncedAt?: string | null;
+  lastAttemptAt?: string | null;
+  reconnect?: boolean;
 };
 type Metric =
   "sleepScore" | "readinessScore" | "activityScore" | "stressSeconds";
@@ -114,11 +117,36 @@ export default function DashboardPage() {
           signal,
           cache: "no-store",
         });
-        const body = await response.json();
+        let body = await response.json();
         if (!response.ok)
           throw new Error(
             body.error || "We could not load your Oura data. Please try again.",
           );
+        if (
+          body.connected &&
+          !body.lastAttemptAt &&
+          month <= localDay(new Date()).slice(0, 7)
+        ) {
+          const sync = await fetch("/api/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ month }),
+            signal,
+          });
+          if (!sync.ok)
+            setNotice(
+              "Your first sync could not finish. Saved readings remain available. Use Refresh to retry.",
+            );
+          const saved = await fetch(`/api/dashboard?month=${month}`, {
+            signal,
+            cache: "no-store",
+          });
+          if (!saved.ok)
+            throw new Error(
+              "Saved readings could not be loaded. Please try again.",
+            );
+          body = await saved.json();
+        }
         setData(body);
         setSelected((old) =>
           body.days.some((d: Day) => d.day === old && hasReading(d))
@@ -245,6 +273,39 @@ export default function DashboardPage() {
     a.download = `health-${data.source}-${month}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  }
+  async function refresh() {
+    if (!data?.connected) {
+      void load();
+      return;
+    }
+    setLoading(true);
+    try {
+      const response = await fetch("/api/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ month }),
+      });
+      const result = await response.json();
+      setNotice(
+        !response.ok
+          ? result.error ||
+              "Sync could not finish. Your saved readings are still available."
+          : result.status === "recent"
+            ? "Already refreshed within the last 15 minutes. Showing your saved data."
+            : result.status === "busy"
+              ? "A sync is already running. Refresh again shortly."
+              : result.status === "partial"
+                ? "Some measurements could not be refreshed. Previously saved readings were retained."
+                : "Your Oura measurements have been updated.",
+      );
+      await load();
+    } catch {
+      setNotice(
+        "Sync could not finish. Your saved readings are still available.",
+      );
+      setLoading(false);
+    }
   }
   async function disconnect() {
     const response = await fetch("/api/oura/disconnect", { method: "POST" });
@@ -435,7 +496,7 @@ export default function DashboardPage() {
               </button>
               <button
                 className="refresh"
-                onClick={() => load()}
+                onClick={refresh}
                 aria-label="Refresh data"
                 disabled={loading}
               >
@@ -973,6 +1034,14 @@ export default function DashboardPage() {
               ))}
             </div>
           )}
+          {data?.connected && (
+            <div className="sync-status" role="status">
+              {data.lastSyncedAt
+                ? `Last fully synced: ${new Date(data.lastSyncedAt).toLocaleString()}`
+                : "This month has not completed a full sync yet."}{" "}
+              · Automatic daily updates · Refreshes limited to every 15 minutes
+            </div>
+          )}
           <footer>
             <span>
               <Leaf size={13} /> A space for awareness, one day at a time.
@@ -1010,8 +1079,9 @@ export default function DashboardPage() {
             <h2 id="settings-title">Make this space yours.</h2>
             <p>
               Connect your Oura account to explore your actual sleep, readiness,
-              activity, and stress. Your connection is stored in an encrypted,
-              HTTP-only session.
+              activity, and stress. Your Oura tokens are encrypted in your
+              private database. Your browser holds only an encrypted sign-in
+              session.
             </p>
             {data?.configured ? (
               <>
@@ -1067,7 +1137,8 @@ export default function DashboardPage() {
                     <p>
                       Copy <code>.env.example</code> to <code>.env.local</code>.
                       Set your Oura client ID and secret, session secret, owner
-                      email, and app URL, then restart the development server.
+                      email, database URL, token encryption key, and app URL,
+                      then restart the development server.
                     </p>
                   </div>
                 </div>
@@ -1078,9 +1149,15 @@ export default function DashboardPage() {
               </>
             )}
             {data?.connected && (
+              <p>
+                Disconnecting stops scheduled syncing and signs out all
+                browsers. Saved measurements remain in your database.
+              </p>
+            )}
+            {data?.connected && (
               <button className="button disconnect full" onClick={disconnect}>
                 <LogOut size={15} />
-                Disconnect this browser
+                Disconnect Oura
               </button>
             )}
           </section>

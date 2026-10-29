@@ -1,4 +1,3 @@
-import { createHash } from "node:crypto";
 import type { Tokens } from "./session";
 
 const BASE = "https://api.ouraring.com";
@@ -30,8 +29,10 @@ export async function exchange(
   });
   if (!response.ok)
     throw new OuraError(
-      "Oura authorization expired. Please reconnect your ring.",
-      401,
+      response.status === 400 || response.status === 401
+        ? "Oura authorization expired. Please reconnect your ring."
+        : "Oura authorization is temporarily unavailable. Try again shortly.",
+      response.status === 400 || response.status === 401 ? 401 : 502,
     );
   const data = await response.json();
   if (
@@ -46,45 +47,20 @@ export async function exchange(
     expires_at: Date.now() + data.expires_in * 1000,
   };
 }
-const refreshing = new Map<
-  string,
-  { promise: Promise<Tokens>; until: number }
->();
-export async function freshTokens(tokens: Tokens): Promise<Tokens> {
-  if (tokens.expires_at > Date.now() + 60000) return tokens;
-  const id = createHash("sha256").update(tokens.refresh_token).digest("hex");
-  for (const [k, v] of refreshing)
-    if (v.until < Date.now()) refreshing.delete(k);
-  const prior = refreshing.get(id);
-  if (prior) return prior.promise;
-  const promise = exchange({
-    grant_type: "refresh_token",
-    refresh_token: tokens.refresh_token,
-  }).then((next) => ({
-    ...next,
-    owner_id: tokens.owner_id,
-    owner_email: tokens.owner_email,
-  }));
-  // Reuse the result briefly for concurrent requests carrying the previous cookie.
-  refreshing.set(id, { promise, until: Date.now() + 60000 });
-  try {
-    return await promise;
-  } catch (error) {
-    refreshing.delete(id);
-    throw error;
-  }
-}
 export async function ouraGet(
   path: string,
   token: string,
   params?: URLSearchParams,
+  signal?: AbortSignal,
 ) {
   const response = await fetch(
     `${BASE}/v2/usercollection/${path}${params ? `?${params}` : ""}`,
     {
       headers: { ...headers, Authorization: `Bearer ${token}` },
       cache: "no-store",
-      signal: AbortSignal.timeout(15000),
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(15000)])
+        : AbortSignal.timeout(15000),
     },
   );
   if (!response.ok) {
@@ -110,6 +86,7 @@ export async function collection(
   token: string,
   start: string,
   end: string,
+  signal?: AbortSignal,
 ) {
   const result: { day?: string; [key: string]: unknown }[] = [];
   let next: string | undefined;
@@ -117,7 +94,7 @@ export async function collection(
   do {
     const params = new URLSearchParams({ start_date: start, end_date: end });
     if (next) params.set("next_token", next);
-    const page = await ouraGet(path, token, params);
+    const page = await ouraGet(path, token, params, signal);
     if (!Array.isArray(page.data))
       throw new OuraError("Oura returned an unexpected data response.", 502);
     result.push(...page.data);

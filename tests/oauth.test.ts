@@ -1,8 +1,10 @@
-import { test } from "node:test";
+import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
 import { GET as callback } from "../app/api/oura/callback/route";
 import { POST as disconnect } from "../app/api/oura/disconnect/route";
+import type { Tokens } from "../lib/session";
+import { storage } from "../lib/store";
 import { FLOW_COOKIE, SESSION_COOKIE, seal, unseal } from "../lib/session";
 
 test("OAuth rejects mismatched state and wrong owner before creating a session", async () => {
@@ -12,6 +14,8 @@ test("OAuth rejects mismatched state and wrong owner before creating a session",
   Object.assign(process.env, {
     APP_URL: "http://127.0.0.1:3000",
     SESSION_SECRET: "a-secure-test-secret-at-least-32-characters",
+    DATABASE_URL: "postgresql://test:test@example.com/test",
+    TOKEN_ENCRYPTION_KEY: "test-token-encryption-key-at-least-32-characters",
     OURA_CLIENT_ID: "client",
     OURA_CLIENT_SECRET: "secret",
     OURA_OWNER_EMAIL: "alex@example.com",
@@ -64,17 +68,24 @@ test("OAuth rejects mismatched state and wrong owner before creating a session",
   }
 });
 
-test("OAuth accepts only configured owner and stores encrypted tokens in HttpOnly cookie", async () => {
+test("OAuth accepts only configured owner and stores only identity in HttpOnly cookie", async () => {
   const original = { ...process.env };
   const originalFetch = global.fetch;
   Object.assign(process.env, {
     APP_URL: "http://127.0.0.1:3000",
     SESSION_SECRET: "a-secure-test-secret-at-least-32-characters",
+    DATABASE_URL: "postgresql://test:test@example.com/test",
+    TOKEN_ENCRYPTION_KEY: "test-token-encryption-key-at-least-32-characters",
     OURA_CLIENT_ID: "client",
     OURA_CLIENT_SECRET: "secret",
     OURA_OWNER_EMAIL: "alex@example.com",
   });
   delete process.env.OURA_OWNER_ID;
+  const connection = mock.method(storage, "connect", async (tokens: Tokens) => {
+    assert.equal(tokens.access_token, "private-access");
+    assert.equal(tokens.owner_id, "owner");
+    return { session_id: "server-side-session-id", owner_id: "owner" };
+  });
   global.fetch = async (input) =>
     String(input).includes("/oauth/token")
       ? Response.json({
@@ -102,12 +113,20 @@ test("OAuth accepts only configured owner and stores encrypted tokens in HttpOnl
     const cookie = response.cookies.get(SESSION_COOKIE)!;
     assert.equal(cookie.httpOnly, true);
     assert.equal(cookie.value.includes("private-access"), false);
+    assert.equal(connection.mock.callCount(), 1);
+    const identity = await unseal<Record<string, unknown>>(
+      cookie.value,
+      "session",
+    );
+    assert.equal(identity?.access_token, undefined);
+    assert.equal(identity?.session_id, "server-side-session-id");
     assert.equal(
       (await unseal<{ owner_id: string }>(cookie.value, "session"))?.owner_id,
       "owner",
     );
   } finally {
     global.fetch = originalFetch;
+    connection.mock.restore();
     process.env = original;
   }
 });

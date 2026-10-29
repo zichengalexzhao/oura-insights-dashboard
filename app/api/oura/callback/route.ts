@@ -9,6 +9,7 @@ import {
   seal,
   cookieOptions,
 } from "@/lib/session";
+import { storage } from "@/lib/store";
 import { exchange, ouraGet } from "@/lib/oura";
 export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
@@ -48,17 +49,18 @@ export async function GET(request: NextRequest) {
             process.env.OURA_OWNER_EMAIL.toLowerCase()))
     )
       return response;
+    const identity = await storage.connect({
+      ...token,
+      owner_id: owner.id,
+      owner_email: owner.email,
+    });
     const success = NextResponse.redirect(
       new URL("/?connection=success", appUrl()),
     );
     success.cookies.set(FLOW_COOKIE, "", cookieOptions(0));
     success.cookies.set(
       SESSION_COOKIE,
-      await seal(
-        { ...token, owner_id: owner.id, owner_email: owner.email },
-        "session",
-        60 * 60 * 24 * 30,
-      ),
+      await seal(identity, "session", 60 * 60 * 24 * 30),
       cookieOptions(60 * 60 * 24 * 30),
     );
     return success;
