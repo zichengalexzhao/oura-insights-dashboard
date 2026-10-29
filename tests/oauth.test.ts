@@ -148,7 +148,7 @@ test("disconnect refuses cross-origin requests", async () => {
   }
 });
 
-test("Oura authorization requests the dashboard permissions with state and PKCE", async () => {
+test("Oura authorization requests all app permissions while retaining state and PKCE", async () => {
   const original = { ...process.env };
   Object.assign(process.env, {
     APP_URL: "http://127.0.0.1:3000",
@@ -163,10 +163,7 @@ test("Oura authorization requests the dashboard permissions with state and PKCE"
     const response = await connect();
     const url = new URL(response.headers.get("location")!);
     assert.equal(url.origin, "https://cloud.ouraring.com");
-    assert.deepEqual(
-      new Set(url.searchParams.get("scope")!.split(" ")),
-      new Set(["daily", "personal", "email", "stress"]),
-    );
+    assert.equal(url.searchParams.has("scope"), false);
     assert.equal(
       url.searchParams.get("redirect_uri"),
       "http://127.0.0.1:3000/api/oura/callback",

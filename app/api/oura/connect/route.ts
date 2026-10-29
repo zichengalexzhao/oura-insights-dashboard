@@ -18,9 +18,8 @@ export async function GET() {
     client_id: process.env.OURA_CLIENT_ID!,
     redirect_uri: `${appUrl()}/api/oura/callback`,
     response_type: "code",
-    scope: process.env.OURA_OWNER_EMAIL
-      ? "daily personal email stress"
-      : "daily personal stress",
+    // Oura's documented default requests every scope enabled for the application.
+    // The owner explicitly opted into all available data categories.
     state,
     code_challenge: createHash("sha256").update(verifier).digest("base64url"),
     code_challenge_method: "S256",
