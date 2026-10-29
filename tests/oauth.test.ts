@@ -1,6 +1,7 @@
 import { test, mock } from "node:test";
 import assert from "node:assert/strict";
 import { NextRequest } from "next/server";
+import { GET as connect } from "../app/api/oura/connect/route";
 import { GET as callback } from "../app/api/oura/callback/route";
 import { POST as disconnect } from "../app/api/oura/disconnect/route";
 import type { Tokens } from "../lib/session";
@@ -144,5 +145,41 @@ test("disconnect refuses cross-origin requests", async () => {
     assert.equal(response.cookies.get(SESSION_COOKIE), undefined);
   } finally {
     process.env.APP_URL = original;
+  }
+});
+
+test("Oura authorization requests the dashboard permissions with state and PKCE", async () => {
+  const original = { ...process.env };
+  Object.assign(process.env, {
+    APP_URL: "http://127.0.0.1:3000",
+    DATABASE_URL: "postgresql://test:test@example.com/test",
+    TOKEN_ENCRYPTION_KEY: "test-token-encryption-key-at-least-32-characters",
+    SESSION_SECRET: "a-secure-test-secret-at-least-32-characters",
+    OURA_CLIENT_ID: "test-client",
+    OURA_CLIENT_SECRET: "test-secret",
+    OURA_OWNER_EMAIL: "alex@example.com",
+  });
+  try {
+    const response = await connect();
+    const url = new URL(response.headers.get("location")!);
+    assert.equal(url.origin, "https://cloud.ouraring.com");
+    assert.deepEqual(
+      new Set(url.searchParams.get("scope")!.split(" ")),
+      new Set(["daily", "personal", "email", "stress"]),
+    );
+    assert.equal(
+      url.searchParams.get("redirect_uri"),
+      "http://127.0.0.1:3000/api/oura/callback",
+    );
+    assert.equal(url.searchParams.get("code_challenge_method"), "S256");
+    assert.ok(url.searchParams.get("state"));
+    const flow = await unseal<{ state: string; verifier: string }>(
+      response.cookies.get(FLOW_COOKIE)!.value,
+      "flow",
+    );
+    assert.equal(flow?.state, url.searchParams.get("state"));
+    assert.ok(flow?.verifier);
+  } finally {
+    process.env = original;
   }
 });

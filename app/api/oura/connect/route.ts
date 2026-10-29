@@ -19,8 +19,8 @@ export async function GET() {
     redirect_uri: `${appUrl()}/api/oura/callback`,
     response_type: "code",
     scope: process.env.OURA_OWNER_EMAIL
-      ? "daily personal email"
-      : "daily personal",
+      ? "daily personal email stress"
+      : "daily personal stress",
     state,
     code_challenge: createHash("sha256").update(verifier).digest("base64url"),
     code_challenge_method: "S256",

@@ -1043,6 +1043,10 @@ export default function DashboardPage() {
               · Automatic daily updates · Refreshes limited to every 15 minutes
             </div>
           )}
+          <nav aria-label="Privacy and terms" className="policy-footer">
+            <a href="/privacy">Privacy policy</a>
+            <a href="/terms">Terms of service</a>
+          </nav>
           <footer>
             <span>
               <Leaf size={13} /> A space for awareness, one day at a time.
