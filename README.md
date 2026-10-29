@@ -43,6 +43,12 @@ The repository is private. Database access and encryption secrets stay on the se
 
 Browser sessions last 30 days. Scheduled syncing can continue without an open browser while the Oura grant remains valid. An invalid refresh grant requires reconnection. Losing `TOKEN_ENCRYPTION_KEY` requires reconnecting Oura; keep this key in your host's secret storage. Changing `SESSION_SECRET` signs browsers out.
 
+## Current deployment
+
+The production build is ready at https://health-zichengalexzhao-com.vercel.app with Vercel Authentication preserved. The database credential and session/token/cron secrets are configured in Vercel's encrypted production environment. Your Oura application credentials are still required; the hosted dashboard currently displays labeled sample data.
+
+Squarespace DNS is still pending. Add a **CNAME** record with host **health** and value **8f191a03b91a35e5.vercel-dns-017.com** (the exact target returned by Vercel). Do not change nameservers or unrelated records. Once Vercel confirms DNS, use https://health.zichengalexzhao.com and its `/api/oura/callback` URL in your Oura application.
+
 ## Free-tier deployment
 
 Target **Neon Free + Vercel Hobby**, with no paid plan, upgrade, paid observability, or other add-on. Free allowances can change and are not unlimited; reaching a limit may interrupt service. This project does not purchase services or automatically upgrade plans. Domain renewal and any existing Oura subscription remain separate from hosting.
@@ -52,7 +58,7 @@ Target **Neon Free + Vercel Hobby**, with no paid plan, upgrade, paid observabil
 - Production Node.js version: 24.
 - `vercel.json` schedules `/api/cron/sync` once daily at 18:00 UTC (11am PDT / 10am PST). Hobby timing is approximate within the scheduled hour. The current daily job is designed for one owner and two months.
 - Set `CRON_SECRET` in Vercel; the endpoint rejects missing or invalid bearer credentials. A local server does not run this schedule automatically.
-- The initial deployment is prepared via source upload because Vercel's GitHub integration cannot currently see this private repository. Grant Vercel access to only this repository before enabling automatic Git deployments. The implementation lives on `feat/oura-dashboard`; `main` currently contains only the initialization commit.
+- The initial production deployment was created via source upload because Vercel's GitHub integration cannot currently see this private repository. Grant Vercel access to only this repository before enabling automatic Git deployments. The implementation lives on `feat/oura-dashboard`; `main` currently contains only the initialization commit.
 
 For production, save all required variables from `.env.example` in Vercel's production environment. Set `APP_URL=https://health.zichengalexzhao.com`, add that domain to Vercel, and register `https://health.zichengalexzhao.com/api/oura/callback` in Oura. Use the exact DNS record shown in Vercel's domain settings in Squarespace; retain unrelated website and email records. Adding a domain in Vercel does not configure Squarespace DNS.
 

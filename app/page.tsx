@@ -48,6 +48,7 @@ type Dashboard = {
   lastSyncedAt?: string | null;
   lastAttemptAt?: string | null;
   reconnect?: boolean;
+  callbackUrl?: string;
 };
 type Metric =
   "sleepScore" | "readinessScore" | "activityScore" | "stressSeconds";
@@ -1122,8 +1123,11 @@ export default function DashboardPage() {
                 <div className="setup-step">
                   <span className="step-number">2</span>
                   <div>
-                    <strong>Add the local callback</strong>
-                    <code>http://127.0.0.1:3000/api/oura/callback</code>
+                    <strong>Add your callback URL</strong>
+                    <code>
+                      {data?.callbackUrl ||
+                        "http://127.0.0.1:3000/api/oura/callback"}
+                    </code>
                     <p>
                       The callback must exactly match APP_URL in your
                       environment configuration.
@@ -1135,10 +1139,20 @@ export default function DashboardPage() {
                   <div>
                     <strong>Configure your private connection</strong>
                     <p>
-                      Copy <code>.env.example</code> to <code>.env.local</code>.
-                      Set your Oura client ID and secret, session secret, owner
-                      email, database URL, token encryption key, and app URL,
-                      then restart the development server.
+                      {data?.callbackUrl?.startsWith("https:") ? (
+                        <>
+                          Add your Oura client ID and secret as{" "}
+                          <code>OURA_CLIENT_ID</code> and{" "}
+                          <code>OURA_CLIENT_SECRET</code> in this project's
+                          Vercel production environment, then redeploy.
+                        </>
+                      ) : (
+                        <>
+                          Set the values listed in <code>.env.example</code> in
+                          your private <code>.env.local</code> file, then
+                          restart the development server.
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>

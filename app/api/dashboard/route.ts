@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { demoDays, monthRange, today } from "@/lib/data";
-import { configured, readSession } from "@/lib/session";
+import { appUrl, configured, readSession } from "@/lib/session";
 import { savedDashboard } from "@/lib/sync";
 import { OuraError } from "@/lib/oura";
 export const runtime = "nodejs";
@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
           source: "demo",
           connected: false,
           configured: configured(),
+          callbackUrl: `${appUrl()}/api/oura/callback`,
           days: demoDays(month),
           warnings: [],
         },
