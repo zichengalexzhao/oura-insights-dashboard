@@ -148,5 +148,5 @@ test("expanded import retains singleton, timestamp and overlapping rest records 
       average: 60,
     },
   ]);
-  assert.equal(result.merged._sync_meta[0].version, 2);
+  assert.equal(result.merged._sync_meta[0].version, 3);
 });

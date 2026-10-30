@@ -90,23 +90,56 @@ export async function collection(
 ) {
   if (path === "personal_info")
     return [await ouraGet(path, token, undefined, signal)];
+  const datetime = path === "heartrate" || path === "ring_battery_level";
+  if (datetime) {
+    // Oura limits time-series requests to 30 days. Two bounded windows also cover
+    // 31-day months plus the UTC margin needed for the LA calendar boundary.
+    const first = Date.parse(`${start}T00:00:00Z`);
+    const last = Date.parse(`${end}T00:00:00Z`) + 86400000;
+    const rows: { day?: string; [key: string]: unknown }[] = [];
+    for (let from = first; from < last; from += 16 * 86400000) {
+      const until = Math.min(from + 16 * 86400000, last);
+      const page = await paginatedCollection(
+        path,
+        token,
+        new URLSearchParams({
+          start_datetime: new Date(from).toISOString(),
+          end_datetime: new Date(until).toISOString(),
+        }),
+        signal,
+      );
+      // Some collections include the end boundary; count it only in the next window.
+      rows.push(
+        ...page.filter(
+          (row) =>
+            typeof row.timestamp === "string" &&
+            Date.parse(row.timestamp) >= from &&
+            Date.parse(row.timestamp) < until,
+        ),
+      );
+    }
+    return rows;
+  }
+  return paginatedCollection(
+    path,
+    token,
+    path === "ring_configuration"
+      ? new URLSearchParams()
+      : new URLSearchParams({ start_date: start, end_date: end }),
+    signal,
+  );
+}
+async function paginatedCollection(
+  path: string,
+  token: string,
+  range: URLSearchParams,
+  signal?: AbortSignal,
+) {
   const result: { day?: string; [key: string]: unknown }[] = [];
   let next: string | undefined;
   const seen = new Set<string>();
   do {
-    const datetime = path === "heartrate" || path === "ring_battery_level";
-    // A UTC margin covers every LA calendar day; merge filters exact month boundaries.
-    const params =
-      path === "ring_configuration"
-        ? new URLSearchParams()
-        : datetime
-          ? new URLSearchParams({
-              start_datetime: `${start}T00:00:00Z`,
-              end_datetime: new Date(
-                Date.parse(`${end}T00:00:00Z`) + 86400000,
-              ).toISOString(),
-            })
-          : new URLSearchParams({ start_date: start, end_date: end });
+    const params = new URLSearchParams(range);
     if (next) params.set("next_token", next);
     const page = await ouraGet(path, token, params, signal);
     if (!Array.isArray(page.data))

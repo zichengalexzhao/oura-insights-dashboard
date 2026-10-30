@@ -2,7 +2,7 @@ import { aggregate, monthRange, today } from "./data";
 import { collection, OuraError } from "./oura";
 import { withDatabase } from "./db";
 import { lockMonth, storage, type Collections, type Owner } from "./store";
-export const SYNC_VERSION = 2;
+export const SYNC_VERSION = 3;
 export const ENDPOINTS = [
   "daily_sleep",
   "daily_readiness",
