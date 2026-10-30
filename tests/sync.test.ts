@@ -30,7 +30,7 @@ test("partial sync retains failed collections and replaces successful empty coll
   );
   assert.deepEqual(merged.daily_sleep, prior.daily_sleep);
   assert.deepEqual(merged.daily_readiness, []);
-  assert.equal(succeeded, 4);
+  assert.equal(succeeded, ENDPOINTS.length - 1);
   assert.deepEqual(warnings, ["Sleep unavailable"]);
 });
 test("stored summaries exclude personal fields and high-volume sleep arrays", () => {
@@ -111,4 +111,42 @@ test("owner checks require configured identity and apply both checks when suppli
     if (before.email === undefined) delete process.env.OURA_OWNER_EMAIL;
     else process.env.OURA_OWNER_EMAIL = before.email;
   }
+});
+
+test("expanded import retains singleton, timestamp and overlapping rest records with exact local month boundaries", () => {
+  const input: Record<string, { day?: string; [key: string]: unknown }[]> = {
+    personal_info: [{ age: 30, email: "omit@example.invalid" }],
+    ring_configuration: [{ size: 8 }],
+    enhanced_tag: [{ start_day: "2026-10-02", comment: "A note" }],
+    rest_mode_period: [{ start_day: "2026-09-29", end_day: "2026-10-02" }],
+    heartrate: [
+      { timestamp: "2026-10-01T06:55:00Z", bpm: 90 },
+      { timestamp: "2026-10-01T07:05:00Z", bpm: 50 },
+      { timestamp: "2026-10-01T07:10:00Z", bpm: 70 },
+      { timestamp: "2026-11-01T08:05:00Z", bpm: 80 },
+    ],
+  };
+  const result = mergeCollections(
+    {},
+    ENDPOINTS.map((name) => ({
+      status: "fulfilled" as const,
+      value: input[name] || [],
+    })),
+    "2026-10",
+  );
+  assert.deepEqual(result.merged.personal_info, [{ age: 30 }]);
+  assert.equal(result.merged.ring_configuration.length, 1);
+  assert.equal(result.merged.enhanced_tag.length, 1);
+  assert.equal(result.merged.rest_mode_period.length, 1);
+  assert.deepEqual(result.merged.heartrate, [
+    {
+      timestamp: "2026-10-01T07:00:00.000Z",
+      day: "2026-10-01",
+      minimum: 50,
+      maximum: 70,
+      samples: 2,
+      average: 60,
+    },
+  ]);
+  assert.equal(result.merged._sync_meta[0].version, 2);
 });

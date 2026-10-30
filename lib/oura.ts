@@ -88,11 +88,25 @@ export async function collection(
   end: string,
   signal?: AbortSignal,
 ) {
+  if (path === "personal_info")
+    return [await ouraGet(path, token, undefined, signal)];
   const result: { day?: string; [key: string]: unknown }[] = [];
   let next: string | undefined;
   const seen = new Set<string>();
   do {
-    const params = new URLSearchParams({ start_date: start, end_date: end });
+    const datetime = path === "heartrate" || path === "ring_battery_level";
+    // A UTC margin covers every LA calendar day; merge filters exact month boundaries.
+    const params =
+      path === "ring_configuration"
+        ? new URLSearchParams()
+        : datetime
+          ? new URLSearchParams({
+              start_datetime: `${start}T00:00:00Z`,
+              end_datetime: new Date(
+                Date.parse(`${end}T00:00:00Z`) + 86400000,
+              ).toISOString(),
+            })
+          : new URLSearchParams({ start_date: start, end_date: end });
     if (next) params.set("next_token", next);
     const page = await ouraGet(path, token, params, signal);
     if (!Array.isArray(page.data))

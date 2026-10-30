@@ -33,7 +33,7 @@ Live access still requires your Oura application credentials, consent, and an el
 
 A successful collection replaces its previous monthly snapshot, including upstream deletions. Failed collections retain their previous readings and show warnings. A partial failure does not claim a fully successful sync. Token refresh is serialized with a Postgres row lock and committed before data fetching, so a later data error does not roll back a newly rotated token.
 
-Only fields used by the dashboard are saved: no full heart-rate arrays, sleep time series, or personal profile payloads. Saved readings are served even when Oura is temporarily unavailable. Database failures return errors rather than silently substituting sample readings for an authenticated owner.
+The expanded dashboard imports 19 Oura collections: sleep, readiness, activity, stress, oxygen, cardiovascular age, VO₂ max, resilience, workouts, sessions, tags, notes, bedtime guidance, rest mode, heart rate, ring configuration, battery history, and selected personal profile fields. Heart-rate samples become hourly min/mean/max/count summaries; sleep/session arrays are summarized. The “More Oura data” section offers daily/monthly browsing, numeric trends, and detailed records. Versioned snapshots trigger one automatic import when an older month is opened after a data upgrade, then resume the shared 15-minute cooldown. No database migration is required. Saved readings are served even when Oura is temporarily unavailable. Database failures return errors rather than silently substituting sample readings for an authenticated owner.
 
 ## Privacy and disconnect
 
@@ -45,9 +45,7 @@ Browser sessions last 30 days. Scheduled syncing can continue without an open br
 
 ## Current deployment
 
-The production build is ready at https://health-zichengalexzhao-com.vercel.app with Vercel Authentication preserved. The database credential and session/token/cron secrets are configured in Vercel's encrypted production environment. Your Oura application credentials are still required; the hosted dashboard currently displays labeled sample data.
-
-Squarespace DNS is still pending. Add a **CNAME** record with host **health** and value **8f191a03b91a35e5.vercel-dns-017.com** (the exact target returned by Vercel). Do not change nameservers or unrelated records. Once Vercel confirms DNS, use https://health.zichengalexzhao.com and its `/api/oura/callback` URL in your Oura application.
+Production is live at https://health.zichengalexzhao.com with Oura connected. The dedicated Vercel project's firewall limits the health domain and its Vercel aliases to the configured home IPv4. Other projects and subdomains are unaffected. The exact cron path is exempt from the IP rule and still requires its secret bearer token. The owner session remains required for all real health data. Recovery information for a changed home IP is in the ignored `.data/ip-access-recovery.md` file.
 
 ## Free-tier deployment
 

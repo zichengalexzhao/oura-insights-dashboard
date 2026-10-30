@@ -16,10 +16,15 @@ export default function Privacy() {
       <p>
         With the owner's authorization, the app reads their Oura account
         identifier and email to verify ownership, plus sleep, readiness,
-        activity, and daytime stress measurements. Saved summaries include
-        scores, sleep duration and stages, heart rate variability, lowest
-        sleeping heart rate, steps, stress time, and restorative time. The app
-        does not ask for or store the owner's Oura password.
+        activity, and daytime stress measurements. With the authorized scopes,
+        this also includes blood oxygen, breathing, cardiovascular age, cardio
+        capacity, resilience, temperature deviations, workouts, mindfulness
+        sessions, tags and notes, bedtime guidance, rest mode, ring
+        configuration, battery history, and personal profile fields. Heart-rate
+        samples are reduced to hourly averages, ranges, and counts; sleep and
+        session sample arrays are summarized. Saved records include score
+        contributors and event details used by the dashboard. The app does not
+        ask for or store the owner's Oura password.
       </p>
       <h2>Purpose and storage</h2>
       <p>

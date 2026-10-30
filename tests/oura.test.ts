@@ -53,3 +53,39 @@ test("repeated pagination tokens fail instead of looping forever", async () => {
     global.fetch = original;
   }
 });
+
+test("endpoint-specific parameters use datetime windows and omit dates for ring configuration", async () => {
+  const original = global.fetch;
+  const urls: URL[] = [];
+  global.fetch = async (input) => {
+    const url = new URL(String(input));
+    urls.push(url);
+    return Response.json(
+      url.pathname.endsWith("personal_info") ? { age: 30 } : { data: [] },
+    );
+  };
+  try {
+    await collection("heartrate", "token", "2026-10-01", "2026-11-01");
+    await collection("ring_battery_level", "token", "2026-10-01", "2026-11-01");
+    await collection("ring_configuration", "token", "2026-10-01", "2026-11-01");
+    assert.deepEqual(
+      await collection("personal_info", "token", "2026-10-01", "2026-11-01"),
+      [{ age: 30 }],
+    );
+    for (const url of urls.slice(0, 2)) {
+      assert.equal(
+        url.searchParams.get("start_datetime"),
+        "2026-10-01T00:00:00Z",
+      );
+      assert.equal(url.searchParams.has("start_date"), false);
+      assert.equal(
+        url.searchParams.get("end_datetime"),
+        "2026-11-02T00:00:00.000Z",
+      );
+    }
+    assert.equal(urls[2].search, "");
+    assert.equal(urls[3].search, "");
+  } finally {
+    global.fetch = original;
+  }
+});

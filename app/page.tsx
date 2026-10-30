@@ -1,5 +1,8 @@
 "use client";
 
+import MoreHealth from "./more-health";
+import type { Collections } from "@/lib/store";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Activity,
@@ -49,6 +52,8 @@ type Dashboard = {
   lastAttemptAt?: string | null;
   reconnect?: boolean;
   callbackUrl?: string;
+  collections?: Collections;
+  needsSync?: boolean;
 };
 type Metric =
   "sleepScore" | "readinessScore" | "activityScore" | "stressSeconds";
@@ -125,7 +130,7 @@ export default function DashboardPage() {
           );
         if (
           body.connected &&
-          !body.lastAttemptAt &&
+          (!body.lastAttemptAt || body.needsSync) &&
           month <= localDay(new Date()).slice(0, 7)
         ) {
           const sync = await fetch("/api/sync", {
@@ -337,6 +342,19 @@ export default function DashboardPage() {
               {active === name && <span className="nav-dot" />}
             </button>
           ))}
+          {data?.connected && (
+            <button
+              className="nav-item"
+              onClick={() =>
+                document
+                  .getElementById("more-data")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              <Heart size={18} />
+              More Oura data
+            </button>
+          )}
         </nav>
         <div className="sidebar-bottom">
           <div className="ring-card">
@@ -1034,6 +1052,13 @@ export default function DashboardPage() {
                 </div>
               ))}
             </div>
+          )}
+          {data?.connected && (
+            <MoreHealth
+              collections={data.collections || {}}
+              selected={selected}
+              month={month}
+            />
           )}
           {data?.connected && (
             <div className="sync-status" role="status">
