@@ -1080,7 +1080,7 @@ export default function DashboardPage() {
               {data?.source === "oura"
                 ? "Personal Oura data"
                 : "Preview · Sample data"}{" "}
-              <i /> health.zichengalexzhao.com
+              <i /> Health dashboard
             </span>
           </footer>
         </div>
@@ -1173,7 +1173,7 @@ export default function DashboardPage() {
                           Add your Oura client ID and secret as{" "}
                           <code>OURA_CLIENT_ID</code> and{" "}
                           <code>OURA_CLIENT_SECRET</code> in this project's
-                          Vercel production environment, then redeploy.
+                          production environment, then redeploy.
                         </>
                       ) : (
                         <>

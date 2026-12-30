@@ -1,11 +1,11 @@
 # Health
 
-A personal React / Next.js dashboard for **health.zichengalexzhao.com**, backed by Neon Postgres and prepared for Vercel Hobby. Browse sleep, readiness, activity, stress, HRV, and heart rate by day or month, explore trends, and export CSV. No AI service, paid queue, or always-on worker is required.
+A personal React / Next.js dashboard for **health.zichengalexzhao.com**, with a Node.js API and PostgreSQL storage. The frontend and backend run together on a Node.js host or in Docker. See [Deployment and recovery](DEPLOY.md). Browse sleep, readiness, activity, stress, HRV, and heart rate by day or month, explore trends, and export CSV. No AI service, paid queue, or always-on worker is required.
 
 ## Run locally
 
 ```sh
-npm install
+npm ci
 # For new checkouts only; preserve any existing .env.local:
 cp .env.example .env.local
 npm run dev
@@ -15,7 +15,7 @@ Open http://127.0.0.1:3000. The labeled sample dashboard works without Oura cred
 
 ## Database and Oura setup
 
-1. Use a dedicated project in your existing Neon Free account. Copy its Postgres connection string to server-only `DATABASE_URL`.
+1. Use a dedicated PostgreSQL database (including Neon). Copy its connection string to server-only `DATABASE_URL`.
 2. Set separate random `SESSION_SECRET`, `TOKEN_ENCRYPTION_KEY`, and `CRON_SECRET` values (at least 32 characters each). Generate each with `openssl rand -hex 32`.
 3. Run `npm run db:migrate` to create the tables. Migrations run explicitly, never during requests or builds.
 4. Register an application in the [Oura developer portal](https://cloud.ouraring.com/oauth/applications). Add `http://127.0.0.1:3000/api/oura/callback` as its exact redirect URI.
@@ -29,7 +29,7 @@ Live access still requires your Oura application credentials, consent, and an el
 2. Access/refresh tokens are encrypted with AES-256-GCM in `health_connections`. Browsers receive an encrypted identity cookie, and only a hash of its random session ID is stored in `health_sessions`.
 3. Opening a month reads saved summaries from `health_months`. On its first visit, that month's summaries are imported from Oura. Older history is imported as you browse, rather than downloading all years at once.
 4. Refresh requests update a selected month. A shared 15-minute cooldown and transaction-scoped advisory lock prevent duplicate work across browsers and serverless instances.
-5. The daily Vercel job refreshes the current and previous calendar months. This bounded overlap picks up delayed/revised recent readings. Older corrections are picked up when manually refreshing that month.
+5. The scheduled job refreshes the current and previous calendar months. This bounded overlap picks up delayed/revised recent readings. Older corrections are picked up when manually refreshing that month.
 
 A successful collection replaces its previous monthly snapshot, including upstream deletions. Failed collections retain their previous readings and show warnings. A partial failure does not claim a fully successful sync. Token refresh is serialized with a Postgres row lock and committed before data fetching, so a later data error does not roll back a newly rotated token.
 
@@ -43,9 +43,9 @@ The repository is private. Database access and encryption secrets stay on the se
 
 Browser sessions last 30 days. Scheduled syncing can continue without an open browser while the Oura grant remains valid. An invalid refresh grant requires reconnection. Losing `TOKEN_ENCRYPTION_KEY` requires reconnecting Oura; keep this key in your host's secret storage. Changing `SESSION_SECRET` signs browsers out.
 
-## Current deployment
+## Original deployment
 
-Production is live at https://health.zichengalexzhao.com with Oura connected. The dedicated Vercel project's firewall limits the health domain and its Vercel aliases to the configured home IPv4. Other projects and subdomains are unaffected. The exact cron path is exempt from the IP rule and still requires its secret bearer token. The owner session remains required for all real health data. Recovery information for a changed home IP is in the ignored `.data/ip-access-recovery.md` file.
+The original production host was https://health.zichengalexzhao.com with Oura connected. The dedicated Vercel project's firewall limits the health domain and its Vercel aliases to the configured home IPv4. Other projects and subdomains are unaffected. The exact cron path is exempt from the IP rule and still requires its secret bearer token. The owner session remains required for all real health data. Recovery information for a changed home IP is in the ignored `.data/ip-access-recovery.md` file.
 
 ## Free-tier deployment
 
@@ -56,7 +56,7 @@ Target **Neon Free + Vercel Hobby**, with no paid plan, upgrade, paid observabil
 - Production Node.js version: 24.
 - `vercel.json` schedules `/api/cron/sync` once daily at 18:00 UTC (11am PDT / 10am PST). Hobby timing is approximate within the scheduled hour. The current daily job is designed for one owner and two months.
 - Set `CRON_SECRET` in Vercel; the endpoint rejects missing or invalid bearer credentials. A local server does not run this schedule automatically.
-- The initial production deployment was created via source upload because Vercel's GitHub integration cannot currently see this private repository. Grant Vercel access to only this repository before enabling automatic Git deployments. The implementation lives on `feat/oura-dashboard`; `main` currently contains only the initialization commit.
+- The original deployment used a source upload. Keep `main` current by merging future changes there. Dependabot is configured to propose monthly npm and Docker updates. Review and test before merging.
 
 For production, save all required variables from `.env.example` in Vercel's production environment. Set `APP_URL=https://health.zichengalexzhao.com`, add that domain to Vercel, and register `https://health.zichengalexzhao.com/api/oura/callback` in Oura. Use the exact DNS record shown in Vercel's domain settings in Squarespace; retain unrelated website and email records. Adding a domain in Vercel does not configure Squarespace DNS.
 
@@ -68,7 +68,7 @@ Vercel's default deployment protection has been preserved. Before making any dep
 npm test           # isolated unit and route tests; no external data
 npm run typecheck
 npm run build
-npm run test:db    # explicit Neon integration test, requires .env.local
+npm run test:db    # use a disposable Postgres database and test credentials
 ```
 
 `test:db` uses a randomly named synthetic owner, mocks Oura responses, verifies concurrent refresh rotation/persistence/partial sync/cooldown/disconnect, and removes only that owner's records afterward. It does not call Oura or modify real owner history. It is an explicit developer check, not part of the Vercel build.

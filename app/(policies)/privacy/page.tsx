@@ -29,8 +29,8 @@ export default function Privacy() {
       <h2>Purpose and storage</h2>
       <p>
         Measurements are used to display daily and monthly history, trends, and
-        downloadable CSV files. Oura provides the source data, Vercel hosts the
-        website and backend, and Neon hosts the Postgres database. These
+        downloadable CSV files. Oura provides the source data. The hosting providers run the
+        website, backend and Postgres database. These
         providers process data as needed to operate the dashboard under their
         own policies. No measurements are sold or shared for advertising.
       </p>

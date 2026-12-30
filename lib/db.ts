@@ -1,6 +1,4 @@
-import { Pool, neonConfig, type PoolClient } from "@neondatabase/serverless";
-import ws from "ws";
-neonConfig.webSocketConstructor = ws;
+import { Pool, type PoolClient } from "pg";
 export function database() {
   if (!process.env.DATABASE_URL) throw new Error("Database is not configured.");
   return new Pool({

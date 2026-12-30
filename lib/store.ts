@@ -1,5 +1,5 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import type { PoolClient } from "@neondatabase/serverless";
+import type { PoolClient } from "pg";
 import { withDatabase, transaction } from "./db";
 import { encryptTokens, decryptTokens } from "./vault";
 import type { Tokens } from "./session";

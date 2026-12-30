@@ -10,3 +10,7 @@ node_modules/
 next-env.d.ts
 
 .vercel/
+*.dump
+*.sql.gz
+*.backup
+backups/

@@ -1,0 +1,12 @@
+**
+!package.json
+!package-lock.json
+!tsconfig.json
+!next.config.ts
+!app/**
+!lib/**
+!db/**
+!scripts/**
+.env*
+**/*.dump
+**/*.backup

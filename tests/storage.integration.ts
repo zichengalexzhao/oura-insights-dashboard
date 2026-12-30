@@ -6,7 +6,7 @@ import { storage, type Owner } from "../lib/store";
 import { withDatabase } from "../lib/db";
 import { syncMonth } from "../lib/sync";
 loadEnvConfig(process.cwd());
-test("Neon persists identities, coordinates rotation across clients, retains data on partial sync and revokes sessions", async () => {
+test("Postgres persists identities, coordinates rotation across clients, retains data on partial sync and revokes sessions", async () => {
   if (!process.env.DATABASE_URL)
     throw new Error(
       "Set DATABASE_URL to the dedicated test/health project before running test:db.",
