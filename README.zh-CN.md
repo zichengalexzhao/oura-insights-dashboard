@@ -4,7 +4,7 @@
 
 自己部署一个 Oura 戒指数据看板，看看昨晚的睡眠和今天的准备度有什么关联，比较运动日和休息日的身体状态，或把整个月的每日数据导出为 CSV 文件。
 
-[体验示例](#体验示例) · [连接戒指](#连接戒指) · [时区说明](#时区说明) · [使用 Node.js 或 Docker 部署](DEPLOY.md)
+[体验示例](#体验示例) · [连接戒指](#连接戒指) · [时区说明](#时区说明) · [使用 Node.js 或 Docker 部署](DEPLOY.zh-CN.md)
 
 ## 体验示例
 
@@ -21,7 +21,7 @@ npm run dev
 
 ## 连接戒指
 
-每套部署供**一个 Oura 账号**使用。你需要有 Oura API 访问权限，并为看板准备一个独立的 PostgreSQL 数据库。如果想把应用和数据库一起部署，可以使用 [Docker Compose](DEPLOY.md#start-with-a-new-database)。
+每套部署供**一个 Oura 账号**使用。你需要有 Oura API 访问权限，并为看板准备一个独立的 PostgreSQL 数据库。如果想把应用和数据库一起部署，可以使用 [Docker Compose](DEPLOY.zh-CN.md#使用新数据库部署)。
 
 ### 1. 注册 Oura 应用
 
@@ -66,7 +66,7 @@ npm run dev
 
 - **查看其他指标**。打开 **More Oura data**，查看血氧、抗压能力、心血管年龄、训练记录和戒指电量历史等数据。可用指标取决于戒指型号、账号和授权范围。
 - **刷新当月数据**。手动刷新后需等待 15 分钟才能再次刷新该月。如果某类数据同步失败，看板会保留该类数据的上次记录，并显示提示。
-- **设置每日同步**。[定时任务](DEPLOY.md#verify-and-schedule)会刷新本月和上个月的数据。Vercel 使用 [vercel.json](vercel.json)，其他平台需要另行配置定时任务。月份的计算方式见[时区说明](#时区说明)。
+- **设置每日同步**。[定时任务](DEPLOY.zh-CN.md#验证部署并设置定时同步)会刷新本月和上个月的数据。Vercel 使用 [vercel.json](vercel.json)，其他平台需要另行配置定时任务。月份的计算方式见[时区说明](#时区说明)。
 - **断开连接**。进入 **Settings & connection**，点击 **Disconnect Oura**。系统会移除已保存的令牌、结束所有浏览器会话并停止后续同步。历史数据仍保存在 PostgreSQL 中。你也可以在 Oura 账号中撤销应用授权。
 
 ## 时区说明
@@ -85,7 +85,7 @@ npm run dev
 
 ## 部署与迁移
 
-Next.js 前端和 API 在同一个服务中运行。[英文部署指南](DEPLOY.md)介绍了 Node.js 和 Docker 部署、PostgreSQL 备份与恢复、HTTPS 回调地址以及定时任务的配置方法。仓库包含数据库表结构。若要保留历史记录，请另行备份数据库和密钥。
+Next.js 前端和 API 在同一个服务中运行。[部署指南](DEPLOY.zh-CN.md)介绍了 Node.js 和 Docker 部署、PostgreSQL 备份与恢复、HTTPS 回调地址以及定时任务的配置方法。仓库包含数据库表结构。若要保留历史记录，请另行备份数据库和密钥。
 
 ## 开发与测试
 

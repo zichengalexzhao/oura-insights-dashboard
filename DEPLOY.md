@@ -1,5 +1,7 @@
 # Deploying Oura Insights Dashboard
 
+**English** · [简体中文](DEPLOY.zh-CN.md)
+
 The repository holds the UI, API routes, OAuth and sync logic, locked dependencies and schema. Health records live in Postgres. Secrets stay in a private secret manager.
 
 ## Restore with an existing database
