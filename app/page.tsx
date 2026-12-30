@@ -23,6 +23,7 @@ import {
   ShieldCheck,
   Sparkles,
   Sun,
+  UserRound,
   X,
 } from "lucide-react";
 
@@ -327,7 +328,7 @@ export default function DashboardPage() {
           <span className="brand-symbol">
             <Heart size={21} />
           </span>
-          health<span className="brand-dot">.</span>
+          Oura Insights<span className="brand-dot">.</span>
         </a>
         <div className="sidebar-label">YOUR PERSONAL SPACE</div>
         <nav aria-label="Main navigation">
@@ -376,9 +377,11 @@ export default function DashboardPage() {
             Settings & connection
           </button>
           <div className="profile">
-            <div className="avatar">AZ</div>
+            <div className="avatar">
+              <UserRound size={16} aria-hidden="true" />
+            </div>
             <div>
-              <strong>Alex’s health journal</strong>
+              <strong>My health journal</strong>
               <span>
                 <ShieldCheck size={11} /> Personal workspace
               </span>
@@ -403,7 +406,9 @@ export default function DashboardPage() {
             >
               <CircleHelp size={18} />
             </button>
-            <div className="top-avatar">AZ</div>
+            <div className="top-avatar">
+              <UserRound size={16} aria-hidden="true" />
+            </div>
           </div>
         </header>
         <div className="content">
@@ -1065,7 +1070,7 @@ export default function DashboardPage() {
               {data.lastSyncedAt
                 ? `Last fully synced: ${new Date(data.lastSyncedAt).toLocaleString()}`
                 : "This month has not completed a full sync yet."}{" "}
-              · Automatic daily updates · Refreshes limited to every 15 minutes
+              · Refreshes limited to every 15 minutes
             </div>
           )}
           <nav aria-label="Privacy and terms" className="policy-footer">
@@ -1080,7 +1085,7 @@ export default function DashboardPage() {
               {data?.source === "oura"
                 ? "Personal Oura data"
                 : "Preview · Sample data"}{" "}
-              <i /> Health dashboard
+              <i /> Oura Insights Dashboard
             </span>
           </footer>
         </div>

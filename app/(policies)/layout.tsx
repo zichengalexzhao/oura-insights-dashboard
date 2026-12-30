@@ -5,7 +5,7 @@ export default function PolicyLayout({ children }: { children: ReactNode }) {
     <div className="policy-shell">
       <header className="policy-header">
         <Link href="/" className="policy-brand">
-          health.
+          Oura Insights.
         </Link>
         <Link href="/">Back to dashboard ↗</Link>
       </header>

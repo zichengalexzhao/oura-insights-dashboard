@@ -1,13 +1,13 @@
-# Redeploying Health
+# Deploying Oura Insights Dashboard
 
-The private GitHub repository holds the UI, API routes, OAuth and sync logic, locked dependencies and schema. Health records live in Postgres. Secrets stay in a private secret manager. Pausing the original site leaves the database separate.
+The repository holds the UI, API routes, OAuth and sync logic, locked dependencies and schema. Health records live in Postgres. Secrets stay in a private secret manager.
 
 ## Restore with an existing database
 
 1. Clone `main`. Use Node.js 24 with npm and a host that supports a persistent Node process, outbound PostgreSQL TCP and HTTPS. Allow at least 120 seconds for a sync request.
 2. Supply the variables from [.env.example](.env.example) at runtime. Set `APP_URL` to the public HTTPS origin without a path. Use the same Oura client, owner identity, database URL and **original TOKEN_ENCRYPTION_KEY** to retain the connection. If that key is lost, reconnect Oura. New session and cron secrets require signing back in and updating your scheduler.
 3. For a hosted database use the provider's TLS connection string. Keep the URL server-side. Point only one active deployment at the live Oura connection to avoid competing token refreshes.
-4. Register the exact `https://YOUR-HOST/api/oura/callback` in Oura. Put the app behind HTTPS and recreate the private IP restriction at the new host if desired. The original Vercel firewall stays on Vercel.
+4. Register the exact `https://YOUR-HOST/api/oura/callback` in Oura. Put the app behind HTTPS and configure any IP restrictions at your host.
 5. Run the following from the checkout. Install build dependencies including dev dependencies. The migration creates missing tables and can be repeated.
 
 ```sh

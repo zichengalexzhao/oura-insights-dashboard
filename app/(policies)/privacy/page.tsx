@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-export const metadata: Metadata = { title: "Privacy policy | Health" };
+export const metadata: Metadata = {
+  title: "Privacy policy | Oura Insights Dashboard",
+};
 export default function Privacy() {
   return (
     <>
@@ -7,10 +9,10 @@ export default function Privacy() {
       <h1>Privacy policy</h1>
       <p className="policy-date">Effective October 29, 2026</p>
       <p>
-        Health is a personal dashboard operated by its owner to view their own
-        Oura Ring measurements. It is an independent project and is not operated
-        by Oura. Only the configured owner account can connect and view saved
-        measurements.
+        Oura Insights Dashboard is a personal dashboard operated by its owner to
+        view their own Oura Ring measurements. It is an independent project and
+        is not operated by Oura. Only the configured owner account can connect
+        and view saved measurements.
       </p>
       <h2>Information used</h2>
       <p>
@@ -29,8 +31,8 @@ export default function Privacy() {
       <h2>Purpose and storage</h2>
       <p>
         Measurements are used to display daily and monthly history, trends, and
-        downloadable CSV files. Oura provides the source data. The hosting providers run the
-        website, backend and Postgres database. These
+        downloadable CSV files. Oura provides the source data. The hosting
+        providers run the website, backend and Postgres database. These
         providers process data as needed to operate the dashboard under their
         own policies. No measurements are sold or shared for advertising.
       </p>

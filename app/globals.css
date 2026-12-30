@@ -90,11 +90,11 @@ button:hover:not(:disabled) {
   display: flex;
   align-items: center;
   font-family: Georgia, serif;
-  font-size: 36px;
-  letter-spacing: -1.8px;
+  font-size: 21px;
+  letter-spacing: -0.6px;
   text-decoration: none;
   color: #faf8ed;
-  padding: 0 12px;
+  padding: 0 4px;
 }
 .brand-symbol {
   width: 32px;
@@ -1516,7 +1516,7 @@ footer i {
 }
 .policy-brand {
   font-family: Georgia, serif;
-  font-size: 36px;
+  font-size: 24px;
   text-decoration: none;
 }
 .policy-content {

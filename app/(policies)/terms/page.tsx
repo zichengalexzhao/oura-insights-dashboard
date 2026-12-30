@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-export const metadata: Metadata = { title: "Terms of service | Health" };
+export const metadata: Metadata = {
+  title: "Terms of service | Oura Insights Dashboard",
+};
 export default function Terms() {
   return (
     <>
@@ -9,10 +11,10 @@ export default function Terms() {
       <p className="policy-date">Effective October 29, 2026</p>
       <h2>Personal use</h2>
       <p>
-        Health is an independent personal project for its owner's use. It is not
-        an Oura product or a public healthcare service. The connected account
-        must belong to the configured owner. Do not attempt to access another
-        person's records or bypass access controls.
+        Oura Insights Dashboard is an independent personal project for its
+        owner's use. It is not an Oura product or a public healthcare service.
+        The connected account must belong to the configured owner. Do not
+        attempt to access another person's records or bypass access controls.
       </p>
       <h2>Information, not medical care</h2>
       <p>
