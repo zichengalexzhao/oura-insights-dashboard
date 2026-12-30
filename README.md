@@ -1,8 +1,10 @@
 # Oura Insights Dashboard
 
+**English** · [简体中文](README.zh-CN.md)
+
 Explore your Oura Ring data in a dashboard you host yourself. See how last night’s sleep lines up with today’s readiness, compare active days with restful ones, or export a month of daily readings as CSV.
 
-[Try the demo](#try-the-demo) · [Connect your ring](#connect-your-ring) · [Deploy with Node.js or Docker](DEPLOY.md)
+[Try the demo](#try-the-demo) · [Connect your ring](#connect-your-ring) · [Time zones](#time-zones) · [Deploy with Node.js or Docker](DEPLOY.md)
 
 ## Try the demo
 
@@ -64,8 +66,22 @@ Reopen [the dashboard](http://127.0.0.1:3000), choose **Connect Oura** and appro
 
 - **Explore more measurements.** Open **More Oura data** for available readings such as blood oxygen, resilience, cardiovascular age, workouts and ring battery history. Availability depends on your ring, account and permissions.
 - **Refresh a month.** Manual refresh has a 15-minute cooldown. If a collection fails to sync, its previous readings are kept and the dashboard shows a warning.
-- **Schedule daily updates.** The [scheduled sync](DEPLOY.md#verify-and-schedule) refreshes the current and previous months. Vercel uses [vercel.json](vercel.json). Other hosts need a scheduler. The app uses Pacific time for calendar boundaries.
+- **Schedule daily updates.** The [scheduled sync](DEPLOY.md#verify-and-schedule) refreshes the current and previous months. Vercel uses [vercel.json](vercel.json). Other hosts need a scheduler. See [Time zones](#time-zones) for how the app selects months.
 - **Disconnect.** Under **Settings & connection**, choose **Disconnect Oura** to remove stored tokens, end browser sessions and stop future syncs. Saved history stays in PostgreSQL. You can also revoke the app grant in Oura.
+
+## Time zones
+
+The calendar opens on **your browser’s local date**. The server uses **Pacific time** (`America/Los_Angeles`, including daylight saving time) to decide which months to sync. If it’s already June 1 in Shanghai but still May 31 in Los Angeles, the calendar can show June while the scheduled job refreshes May and April.
+
+The dashboard keeps dates supplied by Oura (`day` or `start_day`). When it needs to derive a date from a timestamp, it uses Pacific time. The [Vercel schedule](vercel.json) runs at 18:00 UTC, independently of this date calculation.
+
+### Use another time zone
+
+Changing zones currently requires a code change. Setting `APP_TIMEZONE` in `.env.local` has no effect.
+
+1. Replace `America/Los_Angeles` with an IANA time zone such as `Asia/Shanghai` in [server dates](lib/data.ts), [sync logic](lib/sync.ts) and [More Oura data](app/more-health.tsx). To keep the calendar in that zone when traveling, also update `localDay` in [the dashboard](app/page.tsx).
+2. Check [the Oura request window](lib/oura.ts) for heart rate and battery data. For zones east of UTC, start the request one day earlier in UTC so the first hours of the local month are included. Keep the local month filter in place.
+3. Update the [boundary tests](tests/sync.test.ts), run `npm test` and rebuild. Refresh affected months to regroup saved readings. Changing the code alone leaves existing summaries unchanged.
 
 ## Deploy or move hosts
 
